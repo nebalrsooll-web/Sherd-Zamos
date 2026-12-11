@@ -1,19 +1,39 @@
 name: Build Sherd Zamos APK
 on: [push, workflow_dispatch]
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.19.0'
           channel: 'stable'
-      - run: flutter create .
-      - run: flutter pub get
-      - run: flutter pub run flutter_launcher_icons
-      - run: flutter build apk --release
-      - uses: actions/upload-artifact@v4
+
+      - name: Generate Android Project Files
+        run: flutter create . --platforms=android
+
+      - name: Install Dependencies
+        run: flutter pub get
+
+      - name: Generate Launcher Icons
+        run: flutter pub run flutter_launcher_icons
+
+      - name: Build Release APK
+        run: flutter build apk --release
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
         with:
           name: Sherd-Zamos-APK
           path: build/app/outputs/flutter-apk/app-release.apk
